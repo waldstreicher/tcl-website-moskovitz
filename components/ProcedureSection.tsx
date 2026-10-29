@@ -58,7 +58,7 @@ const steps = [
   {
     title: 'Infiltrate',
     caption: 'Solution surrounds fat cells',
-    body: 'A cannula infiltrates a cold solution into the fat, deploying ice around the fat cells.',
+    body: 'A cannula infiltrates a cold solution into the fat so that it surrounds the fat cells.',
     Illustration: InfiltrateIllustration,
   },
   {
