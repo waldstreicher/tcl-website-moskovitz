@@ -92,7 +92,7 @@ export function InfiltrateIllustration({ className }: Props) {
   );
 }
 
-// 03 — ice crystals form inside most of the fat cells (the frozen cells turn blue).
+// 03 — crystals form inside most of the fat cells (the crystallized cells turn blue).
 export function CrystallizeIllustration({ className }: Props) {
   const fillFor = (x: number, row: 1 | 2) =>
     (row === 1 ? UNAFFECTED_1 : UNAFFECTED_2).has(x) ? CELL_FILL : COLD;
