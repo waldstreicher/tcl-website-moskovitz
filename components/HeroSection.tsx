@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import LaunchOffer from './LaunchOffer';
+// import LaunchOffer from './LaunchOffer'; // archived 2026-11-22 — Limited Market Launch offer; uncomment here and below to restore
 
 const words = ['A', 'New', 'Era', 'in', 'Body', 'Contouring.'];
 
@@ -24,7 +24,7 @@ export default function HeroSection() {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 py-32 lg:py-0 w-full flex flex-col lg:flex-row lg:items-start lg:justify-between gap-12">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 py-32 lg:py-0 w-full">
         <div className="max-w-xl lg:max-w-2xl">
           {/* Tag */}
           <motion.div
@@ -90,10 +90,12 @@ export default function HeroSection() {
             </motion.a>
           </motion.div>
         </div>
-        {/* Introductory offer — sits beside the headline on desktop, below the buttons on phones */}
+        {/* Limited Market Launch offer — archived 2026-11-22. To restore: re-add the import above, add
+            "flex flex-col lg:flex-row lg:items-start lg:justify-between gap-12" to the content wrapper, and uncomment:
         <div className="lg:mt-10 lg:shrink-0 flex justify-start lg:justify-end">
           <LaunchOffer />
         </div>
+        */}
       </div>
 
       {/* Scroll indicator */}

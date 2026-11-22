@@ -1,3 +1,5 @@
+// ARCHIVED 2026-11-22 — Limited Market Launch offer ($800 for one treatment area, reg. $2,999, through Dec 31, 2026).
+// Not rendered anywhere. See the commented-out block in HeroSection.tsx to bring it back.
 'use client';
 
 import { motion } from 'framer-motion';
