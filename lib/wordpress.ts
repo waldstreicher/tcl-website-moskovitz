@@ -4,9 +4,13 @@
 // NEXT_PUBLIC_WP_API_URL. Defaults to the tulliaarticles.wordpress.com
 // public endpoint so local dev / preview deploys work without env config.
 //
-// Cache strategy: 60-second ISR. New articles published from seo.ai →
-// WordPress appear on the Next.js site within ~1 minute, no redeploy
-// needed.
+// Cache strategy: on-demand revalidation. Every WordPress fetch is tagged
+// WP_CACHE_TAG; POST /api/revalidate?secret=... (called when a post is
+// published or edited) refreshes all blog pages at once. The timed
+// revalidate below is only a once-a-day safety net in case a publish
+// never triggers the hook. It used to be 60 seconds, which regenerated
+// every blog page each minute it was visited and drove ISR writes and
+// function invocations.
 
 const DEFAULT_WP_API_URL =
   'https://public-api.wordpress.com/wp/v2/sites/tulliaarticles.wordpress.com';
@@ -15,7 +19,8 @@ const WP_API_URL = (
   process.env.NEXT_PUBLIC_WP_API_URL || DEFAULT_WP_API_URL
 ).replace(/\/$/, '');
 
-const REVALIDATE_SECONDS = 60;
+export const REVALIDATE_SECONDS = 86400; // 1 day fallback
+export const WP_CACHE_TAG = 'wp-posts';
 
 export type WPRendered = { rendered: string };
 
@@ -152,7 +157,7 @@ async function wpFetch<T>(path: string): Promise<T | null> {
   const url = `${WP_API_URL}${path}`;
   try {
     const res = await fetch(url, {
-      next: { revalidate: REVALIDATE_SECONDS },
+      next: { revalidate: REVALIDATE_SECONDS, tags: [WP_CACHE_TAG] },
       headers: { Accept: 'application/json' },
     });
     if (!res.ok) {
@@ -182,7 +187,19 @@ export async function getPosts(options: { perPage?: number; page?: number } = {}
   return posts.map(toSummary);
 }
 
+// WordPress slugs are lowercase letters, digits and hyphens (percent-encoded
+// for non-ASCII titles). Anything else is a probe or a typo.
+const SLUG_PATTERN = /^[a-z0-9%-]{1,200}$/;
+
 export async function getPostBySlug(slug: string): Promise<Article | null> {
+  // Bots and crawlers request made-up /blog/<slug> URLs. Each one used to
+  // cost a WordPress fetch and a new data-cache entry. Reject anything that
+  // isn't a known published slug first, using the single cached slug list.
+  if (!SLUG_PATTERN.test(slug)) return null;
+  const known = await getAllPostSlugs();
+  // The list holds at most 100 slugs (see getAllPostSlugs); past that it
+  // is incomplete, so fall through to the per-slug lookup.
+  if (known.length > 0 && known.length < 100 && !known.includes(slug)) return null;
   const params = new URLSearchParams({ slug, _embed: 'true' });
   const posts = await wpFetch<WPPost[]>(`/posts?${params.toString()}`);
   if (!posts || posts.length === 0) return null;
