@@ -6,7 +6,8 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { getPosts } from '@/lib/wordpress';
 
-export const revalidate = 60;
+// Daily safety net; real updates come from /api/revalidate (see lib/wordpress.ts).
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: 'Blog — TuLi Procedure',
